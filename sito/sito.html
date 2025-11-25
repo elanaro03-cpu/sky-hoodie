@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Felpa con Patch Interattiva</title>
+  <style>
+    body { background: #fafafa; text-align: center; }
+    #container {
+      position: relative;
+      width: 500px;
+      margin: 30px auto;
+    }
+    #felpa {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    #patch {
+      position: absolute;
+      top: 200px; /* posizione iniziale verticale */
+      left: 200px; /* posizione iniziale orizzontale */
+      width: 120px;
+      cursor: grab;
+      z-index: 2;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Trascina la patch dove vuoi!</h2>
+  <div id="container">
+    <img id="felpa" src="Felpa.png" alt="Felpa">
+    <img id="patch" src="patch-skybug-4x.png" alt="Patch">
+  </div>
+
+  <script>
+    const patch = document.getElementById('patch');
+    let offset = { x: 0, y: 0 };
+    let isDragging = false;
+
+    patch.addEventListener('mousedown', function(e) {
+      isDragging = true;
+      offset.x = e.clientX - patch.offsetLeft;
+      offset.y = e.clientY - patch.offsetTop;
+      patch.style.cursor = "grabbing";
+    });
+
+    document.addEventListener('mousemove', function(e) {
+      if(!isDragging) return;
+      let x = e.clientX - offset.x;
+      let y = e.clientY - offset.y;
+      const container = document.getElementById('container');
+      x = Math.max(0, Math.min(x, container.offsetWidth - patch.width));
+      y = Math.max(0, Math.min(y, container.offsetHeight - patch.height));
+      patch.style.left = x + "px";
+      patch.style.top = y + "px";
+    });
+
+    document.addEventListener('mouseup', function() {
+      isDragging = false;
+      patch.style.cursor = "grab";
+    });
+
+    // Touch mobile
+    patch.addEventListener('touchstart', function(e) {
+      isDragging = true;
+      offset.x = e.touches[0].clientX - patch.offsetLeft;
+      offset.y = e.touches[0].clientY - patch.offsetTop;
+      e.preventDefault();
+    });
+
+    document.addEventListener('touchmove', function(e) {
+      if(!isDragging) return;
+      let x = e.touches[0].clientX - offset.x;
+      let y = e.touches[0].clientY - offset.y;
+      const container = document.getElementById('container');
+      x = Math.max(0, Math.min(x, container.offsetWidth - patch.width));
+      y = Math.max(0, Math.min(y, container.offsetHeight - patch.height));
+      patch.style.left = x + "px";
+      patch.style.top = y + "px";
+      e.preventDefault();
+    });
+
+    document.addEventListener('touchend', function() {
+      isDragging = false;
+    });
+  </script>
+</body>
+</html>
